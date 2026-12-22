@@ -13,13 +13,13 @@
     if (e.key === 'Escape' && nav.classList.contains('show')) { toggle(false); btn.focus(); }
   });
 
-  // Pick a drink: the page changes color and a fresh glass pours
+  // Pick a drink: the page takes its color and a fresh glass pours
   const tabs = document.querySelectorAll('.tabs button');
-  const top = document.querySelector('.top'), hero = document.querySelector('.hero');
+  const tint = [document.querySelector('.top'), document.querySelector('.hero')];
   tabs.forEach((tab) => tab.addEventListener('click', () => {
     tabs.forEach((t) => t.setAttribute('aria-pressed', t === tab));
     document.querySelectorAll('.pour').forEach((p) => p.classList.toggle('on', p.id === tab.getAttribute('aria-controls')));
-    [top, hero].forEach((el) => { el.className = el.className.replace(/tone-\w+/, `tone-${tab.dataset.tone}`); });
+    tint.forEach((el) => { el.className = el.className.replace(/tone-\w+/, `tone-${tab.dataset.tone}`); });
   }));
 
   // Breakfast builder
