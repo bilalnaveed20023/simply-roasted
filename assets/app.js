@@ -13,14 +13,54 @@
     if (e.key === 'Escape' && nav.classList.contains('show')) { toggle(false); btn.focus(); }
   });
 
-  // The light bars come on as each board scrolls into view
-  const boards = document.querySelectorAll('.board');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((seen) => seen.forEach((s) => {
-      if (s.isIntersecting) { s.target.classList.add('lit'); io.unobserve(s.target); }
-    }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
-    boards.forEach((b) => io.observe(b));
-  } else boards.forEach((b) => b.classList.add('lit'));
+  // Pick a drink: the page changes color and a fresh glass pours
+  const tabs = document.querySelectorAll('.tabs button');
+  const top = document.querySelector('.top'), hero = document.querySelector('.hero');
+  tabs.forEach((tab) => tab.addEventListener('click', () => {
+    tabs.forEach((t) => t.setAttribute('aria-pressed', t === tab));
+    document.querySelectorAll('.pour').forEach((p) => p.classList.toggle('on', p.id === tab.getAttribute('aria-controls')));
+    [top, hero].forEach((el) => { el.className = el.className.replace(/tone-\w+/, `tone-${tab.dataset.tone}`); });
+  }));
+
+  // Breakfast builder
+  const form = document.getElementById('builder');
+  if (form) {
+    const parts = [...document.querySelectorAll('#stack [data-slot]')];
+    const draw = () => {
+      const pick = (n) => form.querySelector(`[name=${n}]:checked`);
+      const bread = pick('bread'), cheese = pick('cheese'), meat = pick('meat');
+      const want = { base: bread.value, meat: meat.value, egg: 'egg', cheese: cheese.value, top: bread.value };
+      let y = 262;
+      parts.forEach((p) => {
+        const on = want[p.dataset.slot] === p.dataset.kind;
+        p.classList.toggle('off', !on);
+        if (on) { y -= +p.dataset.tall; p.style.transform = `translateY(${y}px)`; y -= 3; }
+        else p.style.transform = 'translateY(-90px)';
+      });
+      const word = (r) => r.nextElementSibling.textContent;
+      const extras = [cheese, meat].filter((r) => r.value !== 'none').map((r) => word(r).toLowerCase());
+      const list = [word(bread), 'egg', ...extras];
+      document.getElementById('said').textContent = `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
+      document.getElementById('sum').textContent = `$${(7 + +meat.dataset.cost).toFixed(2)}`;
+    };
+    form.addEventListener('change', draw);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    draw();
+  }
+
+  // Office coffee: 96 oz is eight 12 oz cups
+  const people = document.getElementById('people');
+  if (people) {
+    const jugs = document.querySelectorAll('.joes svg');
+    const count = () => {
+      const n = +people.value, joes = Math.ceil(n / 8);
+      document.getElementById('count').textContent = n;
+      document.getElementById('joes').textContent = `${joes} To-Go Joe${joes > 1 ? 's' : ''}, $${joes * 30}`;
+      jugs.forEach((j, i) => j.classList.toggle('off', i >= joes));
+    };
+    people.addEventListener('input', count);
+    count();
+  }
 
   // Open or closed, always in Detroit time
   const { days, special } = window.SR_HOURS;
